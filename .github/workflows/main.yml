@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -29,3 +32,14 @@ jobs:
         with:
           name: StairBot-apk
           path: StairBot/app/build/outputs/apk/debug/*.apk
+
+      - name: Publish APK as release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-${{ github.run_number }}"
+          gh release create "$TAG" \
+            StairBot/app/build/outputs/apk/debug/*.apk \
+            --repo "${{ github.repository }}" \
+            --title "Debug APK build #${{ github.run_number }}" \
+            --notes "Automated debug build from commit ${{ github.sha }}"
